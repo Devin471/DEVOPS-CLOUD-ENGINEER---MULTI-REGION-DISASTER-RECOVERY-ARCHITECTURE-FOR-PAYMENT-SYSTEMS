@@ -1,0 +1,94 @@
+name: PaySecure Gateway CD
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'paysecure-gateway/**'
+
+env:
+  AWS_REGION: ap-south-1
+  ECR_REGISTRY: 123456789012.dkr.ecr.ap-south-1.amazonaws.com # Mock AWS Account ID
+
+jobs:
+  build-and-push:
+    name: Build & Push Images
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [api-gateway, payment-service, fraud-service, notification-service, settlement-service, audit-service, frontend]
+    
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v3
+
+      - name: Configure AWS Credentials (Mock)
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to AWS ECR (Mock)
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+        continue-on-error: true
+
+      - name: Set Image Paths
+        id: paths
+        run: |
+          if [ "${{ matrix.service }}" = "frontend" ]; then
+            echo "context=paysecure-gateway/frontend" >> $GITHUB_OUTPUT
+          else
+            echo "context=paysecure-gateway/services/${{ matrix.service }}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build, Tag & Push Image (Demo)
+        run: |
+          CONTEXT_DIR="${{ steps.paths.outputs.context }}"
+          echo "Building image for matrix target: ${{ matrix.service }} from $CONTEXT_DIR"
+          docker build -t ${{ env.ECR_REGISTRY }}/paysecure-${{ matrix.service }}:${{ github.sha }} $CONTEXT_DIR
+          # docker push ${{ env.ECR_REGISTRY }}/paysecure-${{ matrix.service }}:${{ github.sha }}
+
+  deploy-to-eks:
+    name: EKS Cluster Rollout
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v3
+
+      - name: Configure AWS Credentials (Mock)
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Update Kubeconfig context
+        run: |
+          echo "Updating Kubernetes config context..."
+          # aws eks update-kubeconfig --name paysecure-production-cluster --region ${{ env.AWS_REGION }}
+
+      - name: Apply ConfigMaps & Storage Manifests
+        run: |
+          cd paysecure-gateway/infrastructure/kubernetes
+          # kubectl apply -f namespace.yaml
+          # kubectl apply -f storage.yaml
+          # kubectl apply -f config.yaml
+
+      - name: Apply Deployments & Rollout Verification
+        run: |
+          cd paysecure-gateway/infrastructure/kubernetes
+          # kubectl apply -f infrastructure.yaml
+          # kubectl apply -f microservices.yaml
+          # kubectl apply -f ingress.yaml
+          # kubectl apply -f network-policy.yaml
+          # kubectl apply -f hpa.yaml
+          
+          # Verify rollout statuses to guarantee zero-downtime transitions
+          echo "Verifying Rollout status..."
+          # kubectl rollout status deployment/paysecure-api-gateway -n paysecure --timeout=120s
+          # kubectl rollout status deployment/paysecure-payment-service -n paysecure --timeout=120s
+          # kubectl rollout status deployment/paysecure-fraud-service -n paysecure --timeout=120s

@@ -1,0 +1,63 @@
+name: PaySecure Gateway CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'paysecure-gateway/**'
+
+jobs:
+  build-and-test-microservices:
+    name: Build & Verify Backend Services
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [api-gateway, payment-service, fraud-service, notification-service, settlement-service, audit-service]
+    
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: 'paysecure-gateway/services/${{ matrix.service }}/package-lock.json'
+
+      - name: Install Node Dependencies
+        run: |
+          cd paysecure-gateway/services/${{ matrix.service }}
+          npm ci
+
+      - name: Validate TypeScript Compile
+        run: |
+          cd paysecure-gateway/services/${{ matrix.service }}
+          npm run build
+
+  build-and-verify-frontend:
+    name: Build & Verify Next.js UI
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js Runtime
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+          cache: 'npm'
+          cache-dependency-path: 'paysecure-gateway/frontend/package-lock.json'
+
+      - name: Install Frontend Dependencies
+        run: |
+          cd paysecure-gateway/frontend
+          npm ci
+
+      - name: Validate NextJS Compile
+        run: |
+          cd paysecure-gateway/frontend
+          npm run build

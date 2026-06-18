@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: paysecure-config
+  namespace: paysecure
+data:
+  LOG_LEVEL: "info"
+  PORT_API_GATEWAY: "8000"
+  PORT_PAYMENT: "8001"
+  PORT_FRAUD: "8002"
+  PORT_NOTIFICATION: "8003"
+  PORT_SETTLEMENT: "8004"
+  PORT_AUDIT: "8005"
+  PORT_FRONTEND: "3000"
+  REDIS_URL: "redis://paysecure-redis:6379"
+  KAFKA_BROKERS: "paysecure-kafka:9092"
+  PAYMENT_SERVICE_URL: "http://paysecure-payment-service:8001"
+  API_GATEWAY_URL: "http://paysecure-api-gateway:8000"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: paysecure-secret
+  namespace: paysecure
+type: Opaque
+data:
+  # Base64 encoded values
+  # super_secret_paysecure_jwt_token -> c3VwZXJfc2VjcmV0X3BheXNlY3VyZV9qd3RfdG9rZW4=
+  JWT_SECRET: "c3VwZXJfc2VjcmV0X3BheXNlY3VyZV9qd3RfdG9rZW4="
+  # postgres://postgres:postgres@paysecure-postgres:5432/paysecure -> cG9zdGdyZXM6Ly9wb3N0Z3Jlczpwb3N0Z3Jlc0BwYXlzZWN1cmUtcG9zdGdyZXM6NTQzMi9wYXlzZWN1cmU=
+  DATABASE_URL: "cG9zdGdyZXM6Ly9wb3N0Z3Jlczpwb3N0Z3Jlc0BwYXlzZWN1cmUtcG9zdGdyZXM6NTQzMi9wYXlzZWN1cmU="
+  # postgres
+  POSTGRES_PASSWORD: "cG9zdGdyZXM="

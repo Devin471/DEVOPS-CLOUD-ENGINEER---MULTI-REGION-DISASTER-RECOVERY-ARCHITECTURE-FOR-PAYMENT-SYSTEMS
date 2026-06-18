@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['paysecure-api-gateway:8000']
+
+  - job_name: 'payment-service'
+    static_configs:
+      - targets: ['paysecure-payment-service:8001']
+
+  - job_name: 'fraud-service'
+    static_configs:
+      - targets: ['paysecure-fraud-service:8002']
+
+  - job_name: 'notification-service'
+    static_configs:
+      - targets: ['paysecure-notification-service:8003']
+
+  - job_name: 'settlement-service'
+    static_configs:
+      - targets: ['paysecure-settlement-service:8004']
+
+  - job_name: 'audit-service'
+    static_configs:
+      - targets: ['paysecure-audit-service:8005']

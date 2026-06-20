@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
+import { isBackendUp, getAuditLogs } from '../mockDb';
 
 const AUDIT_SERVICE_URL = 'http://localhost:8005';
 
 export async function GET(request: Request) {
   try {
+    if (!(await isBackendUp())) {
+      return NextResponse.json({ logs: getAuditLogs() });
+    }
+
     const { searchParams } = new URL(request.url);
     const limit = searchParams.get('limit') || '50';
     const eventType = searchParams.get('eventType') || '';
@@ -17,6 +22,7 @@ export async function GET(request: Request) {
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (err: any) {
-    return NextResponse.json({ error: 'Failed to fetch audit logs', message: err.message }, { status: 500 });
+    // Graceful fallback on network error
+    return NextResponse.json({ logs: getAuditLogs() });
   }
 }

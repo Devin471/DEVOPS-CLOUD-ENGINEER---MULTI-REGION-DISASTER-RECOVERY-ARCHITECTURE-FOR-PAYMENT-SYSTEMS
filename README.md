@@ -164,3 +164,5 @@ chmod +x scripts/*.sh
 - **PCI-DSS v4.0 Compliance**: Restricting database access to designated microservices via Kubernetes `NetworkPolicies` and encrypting JWT payloads.
 - **NPCI UPI Technical Standards**: Incorporating immutable log entries in the `audit_logs` table for all transaction events.
 - **RBI Master Directions**: Retaining complete multi-region hot-standby architectures (RPO < 1 min, RTO < 5 min) for financial recovery.
+
+<!-- CI trigger: 2026-06-21 15:59:47 -->

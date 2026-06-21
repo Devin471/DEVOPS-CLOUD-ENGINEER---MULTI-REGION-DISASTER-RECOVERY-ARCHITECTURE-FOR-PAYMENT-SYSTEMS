@@ -51,6 +51,9 @@ jobs:
             CONTEXT_DIR="services/${{ matrix.service }}"
           fi
           
+          echo "Checking if ECR repository ${ECR_REPOSITORY} exists..."
+          aws ecr describe-repositories --repository-names $ECR_REPOSITORY || aws ecr create-repository --repository-name $ECR_REPOSITORY
+          
           echo "Building image for ${ECR_REPOSITORY}..."
           # Build Docker image
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $CONTEXT_DIR

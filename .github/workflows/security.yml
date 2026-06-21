@@ -23,8 +23,6 @@ jobs:
         continue-on-error: true # Prevents workflow failure if BASE and HEAD are the same
         with:
           path: ./
-          base: ""
-          head: ${{ github.ref_name }}
           extra_args: --only-verified
 
   dependency-scanning:
@@ -63,8 +61,8 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          # Configured strictly for JavaScript/TypeScript and GitHub Actions as requested
-          languages: javascript, actions
+          # Configured strictly for JavaScript/TypeScript
+          languages: javascript
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3

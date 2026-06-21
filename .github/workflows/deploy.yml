@@ -102,8 +102,8 @@ jobs:
               IMAGE="${ECR_REGISTRY}/paysecure-${SERVICE}:${IMAGE_TAG}"
               
               echo "Updating deployment ${DEPLOYMENT_NAME} with image: ${IMAGE}..."
-              # Assuming the container name inside the deployment exactly matches the deployment name
-              kubectl set image deployment/${DEPLOYMENT_NAME} ${DEPLOYMENT_NAME}=${IMAGE} -n ${NAMESPACE}
+              # The deployment name is 'paysecure-${SERVICE}' but the container name is '${SERVICE}'
+              kubectl set image deployment/${DEPLOYMENT_NAME} ${SERVICE}=${IMAGE} -n ${NAMESPACE}
             done
 
             # Step B: Wait for rollout completion and fail pipeline if it fails
